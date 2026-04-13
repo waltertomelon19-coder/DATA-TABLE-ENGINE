@@ -1,0 +1,313 @@
+
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.bg{min-height:100vh;padding:1.5rem 1rem 2rem;background:#0a0a12;position:relative;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;pointer-events:none}
+.b1{width:420px;height:420px;background:#5b21b6;top:-80px;left:-100px;animation:d1 14s ease-in-out infinite alternate}
+.b2{width:360px;height:360px;background:#0e7490;top:60px;right:-80px;animation:d2 18s ease-in-out infinite alternate}
+.b3{width:300px;height:300px;background:#be185d;bottom:0;left:30%;animation:d3 12s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(40px,60px) scale(1.1)}}
+@keyframes d2{to{transform:translate(-50px,80px) scale(.9)}}
+@keyframes d3{to{transform:translate(60px,-40px) scale(1.15)}}
+.card{position:relative;z-index:1;background:rgba(255,255,255,.05);border:0.5px solid rgba(255,255,255,.12);border-radius:16px;padding:1.25rem;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.bar input[type=text]{flex:1;min-width:160px;height:32px;font-size:13px;background:rgba(255,255,255,.07);border:0.5px solid rgba(255,255,255,.15);border-radius:8px;color:#f1f5f9;padding:0 12px;outline:none;font-family:inherit}
+.bar input[type=text]::placeholder{color:rgba(255,255,255,.35)}
+.bar input[type=text]:focus{border-color:rgba(139,92,246,.7);background:rgba(139,92,246,.1)}
+.btn{height:32px;font-size:12px;padding:0 14px;background:rgba(255,255,255,.07);border:0.5px solid rgba(255,255,255,.15);border-radius:8px;color:#e2e8f0;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn:active{transform:scale(.97)}
+.file-btn{height:32px;font-size:12px;padding:0 14px;background:rgba(255,255,255,.07);border:0.5px solid rgba(255,255,255,.15);border-radius:8px;color:#e2e8f0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+.file-btn:hover{background:rgba(255,255,255,.12)}
+.meta{font-size:11px;color:rgba(255,255,255,.35);margin-left:auto;white-space:nowrap}
+.tbl-outer{border:0.5px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.25)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+thead th{padding:9px 14px;text-align:left;font-size:11px;font-weight:500;letter-spacing:.05em;color:rgba(255,255,255,.4);border-bottom:0.5px solid rgba(255,255,255,.08);cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+thead th:hover{color:rgba(255,255,255,.7)}
+thead th.asc::after{content:" ↑";color:#a78bfa}
+thead th.desc::after{content:" ↓";color:#a78bfa}
+tbody td{padding:9px 14px;font-size:13px;color:rgba(255,255,255,.8);border-bottom:0.5px solid rgba(255,255,255,.06);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.04)}
+td.num{color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+td.edited{color:#fbbf24}
+td.editing{padding:0}
+td.editing input{display:block;width:100%;height:38px;padding:0 14px;border:none;font-size:13px;background:rgba(139,92,246,.15);color:#f1f5f9;outline:1.5px solid #8b5cf6;border-radius:0;font-family:inherit}
+.grade{display:inline-block;width:34px;text-align:center;padding:2px 0;border-radius:4px;font-size:12px;font-weight:500}
+.g-hi{background:rgba(16,185,129,.18);color:#6ee7b7}
+.g-md{background:rgba(245,158,11,.18);color:#fcd34d}
+.g-lo{background:rgba(239,68,68,.18);color:#fca5a5}
+tfoot td{padding:8px 14px;font-size:11px;color:rgba(255,255,255,.3);border-top:0.5px solid rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+tfoot td.agg{color:rgba(255,255,255,.5);font-weight:500}
+.empty{padding:2.5rem;text-align:center;font-size:13px;color:rgba(255,255,255,.3)}
+</style>
+
+<div class="bg">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="card">
+    <div class="bar">
+      <input type="text" id="q" placeholder="Buscar…" oninput="Engine.search(this.value)">
+      <button class="btn" onclick="Engine.loadDemo()">Set de prueba</button>
+      <label class="file-btn" for="jf">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" style="width:12px;height:12px"><path d="M8 1v9M4 6l4-4 4 4M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Cargar JSON
+      </label>
+      <input type="file" id="jf" accept=".json" style="display:none" onchange="Engine.loadFile(event)">
+      <span class="meta" id="meta"></span>
+    </div>
+    <div class="tbl-outer">
+      <table id="t">
+        <thead id="th"></thead>
+        <tbody id="tb"></tbody>
+        <tfoot id="tf"></tfoot>
+      </table>
+      <div class="empty" id="em">Cargá un JSON o usá el set de prueba.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEMO_DATA = [
+  {nombre:"Ana García",edad:20,nota:9.2,carrera:"Sistemas",asistencia:95},
+  {nombre:"Luis Pérez",edad:22,nota:7.8,carrera:"Civil",asistencia:88},
+  {nombre:"María López",edad:21,nota:8.5,carrera:"Sistemas",asistencia:92},
+  {nombre:"Carlos Ruiz",edad:23,nota:6.1,carrera:"Eléctrica",asistencia:74},
+  {nombre:"Sofía Torres",edad:20,nota:9.7,carrera:"Sistemas",asistencia:99},
+  {nombre:"Diego Martínez",edad:24,nota:5.4,carrera:"Civil",asistencia:68},
+  {nombre:"Valentina Soto",edad:21,nota:8.0,carrera:"Eléctrica",asistencia:85},
+  {nombre:"Andrés Mora",edad:22,nota:7.3,carrera:"Civil",asistencia:79},
+  {nombre:"Camila Vargas",edad:20,nota:9.1,carrera:"Sistemas",asistencia:97},
+  {nombre:"Felipe Ríos",edad:23,nota:6.8,carrera:"Eléctrica",asistencia:72},
+  {nombre:"Isabella Núñez",edad:21,nota:8.9,carrera:"Sistemas",asistencia:91},
+  {nombre:"Mateo Jiménez",edad:22,nota:7.5,carrera:"Civil",asistencia:83},
+  {nombre:"Luciana Herrera",edad:20,nota:9.4,carrera:"Sistemas",asistencia:96},
+  {nombre:"Sebastián Castro",edad:24,nota:5.9,carrera:"Eléctrica",asistencia:70},
+  {nombre:"Martina Romero",edad:21,nota:8.2,carrera:"Civil",asistencia:87},
+  {nombre:"Nicolás Flores",edad:23,nota:6.5,carrera:"Eléctrica",asistencia:76},
+  {nombre:"Antonella Díaz",edad:20,nota:9.0,carrera:"Sistemas",asistencia:94},
+  {nombre:"Tomás Aguilar",edad:22,nota:7.1,carrera:"Civil",asistencia:81},
+  {nombre:"Julieta Mendoza",edad:21,nota:8.7,carrera:"Sistemas",asistencia:93},
+  {nombre:"Rodrigo Vega",edad:23,nota:6.3,carrera:"Eléctrica",asistencia:71}
+];
+
+/* ── Utilidades puras ── */
+const getKeys = (rows) =>
+  rows.length ? Object.keys(rows[0]).filter(k => k !== '_id') : [];
+
+const isNumericCol = (rows, key) =>
+  rows.some(r => typeof r[key] === 'number');
+
+const withIds = (rows) =>
+  rows.map((r, i) => ({ ...r, _id: i }));
+
+/* ── Filter: búsqueda full-text ── */
+const filterRows = (rows, query) => {
+  if (!query) return rows;
+  const q = query.toLowerCase();
+  const keys = getKeys(rows);
+  return rows.filter(row =>
+    keys.some(k => String(row[k]).toLowerCase().includes(q))
+  );
+};
+
+/* ── Sort: comparador genérico ── */
+const sortRows = (rows, key, ascending) => {
+  if (!key) return rows;
+  return [...rows].sort((a, b) => {
+    const [va, vb] = [a[key], b[key]];
+    const cmp = typeof va === 'number' && typeof vb === 'number'
+      ? va - vb
+      : String(va).localeCompare(String(vb));
+    return ascending ? cmp : -cmp;
+  });
+};
+
+/* ── Reduce: agregados por columna ── */
+const computeAggregates = (rows, keys) =>
+  keys.reduce((acc, key) => {
+    const numerics = rows
+      .map(r => r[key])
+      .filter(v => typeof v === 'number');
+
+    if (!numerics.length) return { ...acc, [key]: null };
+
+    const sum = numerics.reduce((total, v) => total + v, 0);
+    const avg = sum / numerics.length;
+    const useAvg = ['nota', 'asistencia', 'edad'].includes(key);
+
+    return {
+      ...acc,
+      [key]: { sum, avg, display: useAvg ? `x̄ ${avg.toFixed(2)}` : `∑ ${Math.round(sum).toLocaleString()}` }
+    };
+  }, {});
+
+/* ── Render helpers (Map sobre arrays) ── */
+const gradeClass = (v) =>
+  v >= 8 ? 'g-hi' : v >= 6 ? 'g-md' : 'g-lo';
+
+const renderCell = (key, value, isEdited) => {
+  const edited = isEdited ? 'edited' : '';
+  const isNote = key === 'nota' && typeof value === 'number';
+  const isNum  = typeof value === 'number' && !isNote ? ' num' : '';
+
+  const content = isNote
+    ? `<span class="grade ${gradeClass(value)}">${value.toFixed(1)}</span>`
+    : value;
+
+  return `<td class="${edited}${isNum}" ondblclick="Engine.startEdit(this,'${key}')">${content}</td>`;
+};
+
+const renderRow = (row, keys, editedSet) => {
+  const cells = keys.map(k =>
+    renderCell(k, row[k], editedSet.has(`${row._id}_${k}`))
+  ).join('');
+  return `<tr data-id="${row._id}">${cells}</tr>`;
+};
+
+const renderHeader = (keys, sortKey, sortAsc) =>
+  '<tr>' + keys.map(k => {
+    const cls = sortKey === k ? (sortAsc ? 'asc' : 'desc') : '';
+    return `<th class="${cls}" style="width:${Math.round(100/keys.length)}%"
+      onclick="Engine.sort('${k}')">${k}</th>`;
+  }).join('') + '</tr>';
+
+const renderFooter = (aggregates, keys) =>
+  '<tr>' + keys.map(k => {
+    const agg = aggregates[k];
+    return agg ? `<td class="agg">${agg.display}</td>` : '<td></td>';
+  }).join('') + '</tr>';
+
+/* ── Engine: estado centralizado ── */
+const Engine = (() => {
+  let state = {
+    rows:    [],
+    edited:  new Set(),
+    sortKey: null,
+    sortAsc: true,
+    query:   '',
+  };
+
+  const setState = (patch) => {
+    state = { ...state, ...patch };
+    render();
+  };
+
+  const getVisible = () => {
+    const filtered = filterRows(state.rows, state.query);
+    return sortRows(filtered, state.sortKey, state.sortAsc);
+  };
+
+  const render = () => {
+    const keys = getKeys(state.rows);
+    const el = {
+      t:    document.getElementById('t'),
+      em:   document.getElementById('em'),
+      th:   document.getElementById('th'),
+      tb:   document.getElementById('tb'),
+      tf:   document.getElementById('tf'),
+      meta: document.getElementById('meta'),
+    };
+
+    if (!keys.length) {
+      el.t.style.display = 'none';
+      el.em.style.display = 'block';
+      el.meta.textContent = '';
+      return;
+    }
+
+    el.t.style.display = '';
+    el.em.style.display = 'none';
+
+    const visible = getVisible();
+    const aggregates = computeAggregates(visible, keys);
+
+    el.th.innerHTML = renderHeader(keys, state.sortKey, state.sortAsc);
+
+    el.tb.innerHTML = visible.length
+      ? visible.map(row => renderRow(row, keys, state.edited)).join('')
+      : `<tr><td colspan="${keys.length}" class="empty">Sin resultados.</td></tr>`;
+
+    el.tf.innerHTML = renderFooter(aggregates, keys);
+
+    const mods = state.edited.size;
+    el.meta.textContent = `${visible.length}/${state.rows.length}${mods ? `  ·  ${mods} edit` : ''}`;
+  };
+
+  return {
+    loadDemo() {
+      setState({ rows: withIds(DEMO_DATA), edited: new Set(), sortKey: null, sortAsc: true, query: '' });
+      document.getElementById('q').value = '';
+    },
+
+    loadFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ({ target }) => {
+        try {
+          let data = JSON.parse(target.result);
+          if (!Array.isArray(data)) data = [data];
+          setState({ rows: withIds(data), edited: new Set(), sortKey: null, sortAsc: true, query: '' });
+          document.getElementById('q').value = '';
+        } catch {
+          alert('JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    },
+
+    search(query) {
+      setState({ query });
+    },
+
+    sort(key) {
+      setState({
+        sortKey: key,
+        sortAsc: state.sortKey === key ? !state.sortAsc : true,
+      });
+    },
+
+    startEdit(td, key) {
+      const rowId = td.closest('tr').dataset.id;
+      const row = state.rows.find(r => String(r._id) === rowId);
+      if (!row) return;
+
+      const original = row[key];
+      td.className = 'editing';
+      td.innerHTML = '';
+
+      const input = Object.assign(document.createElement('input'), {
+        type:  typeof original === 'number' ? 'number' : 'text',
+        value: original,
+        step:  'any',
+      });
+
+      td.appendChild(input);
+      input.focus();
+      input.select();
+
+      const commit = () => {
+        let next = input.value;
+        if (typeof original === 'number') {
+          next = parseFloat(next);
+          if (isNaN(next)) next = original;
+        }
+        row[key] = next;
+        const newEdited = new Set([...state.edited, `${rowId}_${key}`]);
+        setState({ edited: newEdited });
+      };
+
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', ({ key: k }) => {
+        if (k === 'Enter') input.blur();
+        if (k === 'Escape') { input.removeEventListener('blur', commit); render(); }
+      });
+    },
+  };
+})();
+
+Engine.loadDemo();
+</script>
